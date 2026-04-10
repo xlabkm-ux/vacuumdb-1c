@@ -40,7 +40,7 @@ install -d -m 0755 /usr/local/sbin
 install -d -m 0750 /etc/vacuumdb-1c
 install -d -m 0750 /var/log/vacuumdb-1c
 
-install -m 0750 "$BASE_DIR/vacuumdb_1c_runner.sh" /usr/local/sbin/vacuumdb_1c_runner.sh
+install -m 0755 "$BASE_DIR/vacuumdb_1c_runner.sh" /usr/local/sbin/vacuumdb_1c_runner.sh
 install -m 0640 "$BASE_DIR/vacuumdb-1c.conf" /etc/vacuumdb-1c/vacuumdb-1c.conf
 install -m 0644 "$BASE_DIR/vacuumdb-1c.service" /etc/systemd/system/vacuumdb-1c.service
 install -m 0644 "$BASE_DIR/vacuumdb-1c.timer" /etc/systemd/system/vacuumdb-1c.timer
@@ -49,7 +49,7 @@ install -m 0644 "$BASE_DIR/vacuumdb-1c.logrotate" /etc/logrotate.d/vacuumdb-1c
 sed -i "s|^DATABASE_NAME=.*|DATABASE_NAME=\"${DB_NAME}\"|" /etc/vacuumdb-1c/vacuumdb-1c.conf
 sed -i "s|^PG_BIN_DIR=.*|PG_BIN_DIR=\"${PG_BIN_DIR}\"|" /etc/vacuumdb-1c/vacuumdb-1c.conf
 
-chown postgres:postgres /etc/vacuumdb-1c/vacuumdb-1c.conf
+chown -R postgres:postgres /etc/vacuumdb-1c
 chown -R postgres:postgres /var/log/vacuumdb-1c
 
 systemctl daemon-reload
