@@ -79,7 +79,7 @@ join_by() {
   local out=""
   local item
   for item in "$@"; do
-    [[ -n "$out" ]] && out+="$delim"
+    if [[ -n "$out" ]]; then out+="$delim"; fi
     out+="$item"
   done
   printf '%s' "$out"
@@ -89,7 +89,7 @@ schema_excluded() {
   local schema="$1"
   local x
   for x in "${EXCLUDE_SCHEMAS[@]}"; do
-    [[ "$schema" == "$x" ]] && return 0
+    if [[ "$schema" == "$x" ]]; then return 0; fi
   done
   return 1
 }
@@ -98,7 +98,7 @@ table_excluded() {
   local table="$1"
   local pattern
   for pattern in "${EXCLUDE_TABLES[@]}"; do
-    [[ "$table" == $pattern ]] && return 0
+    if [[ "$table" == $pattern ]]; then return 0; fi
   done
   return 1
 }
@@ -202,9 +202,9 @@ choose_parallel_workers() {
 
 build_conn_args() {
   CONN_ARGS=(--dbname="$DATABASE_NAME")
-  [[ -n "${DB_USER:-}" ]] && CONN_ARGS+=(--username="$DB_USER")
-  [[ -n "${PGHOST:-}" ]] && CONN_ARGS+=(--host="$PGHOST")
-  [[ -n "${PGPORT:-}" ]] && CONN_ARGS+=(--port="$PGPORT")
+  if [[ -n "${DB_USER:-}" ]]; then CONN_ARGS+=(--username="$DB_USER"); fi
+  if [[ -n "${PGHOST:-}" ]]; then CONN_ARGS+=(--host="$PGHOST"); fi
+  if [[ -n "${PGPORT:-}" ]]; then CONN_ARGS+=(--port="$PGPORT"); fi
 }
 
 init_clients() {
@@ -383,7 +383,7 @@ run_conditional_alter() {
     "$effective_insert_threshold" \
     "$effective_insert_scale" \
     "$effective_analyze_scale")" || {
-    (( VERBOSE == 1 )) && log "Skip ALTER for $full_name: already equal or more aggressive"
+    if (( VERBOSE == 1 )); then log "Skip ALTER for $full_name: already equal or more aggressive"; fi
     return 0
   }
 
@@ -450,7 +450,7 @@ build_vacuumdb_cmd() {
   if (( TABLE_TIMEOUT_SEC > 0 )); then
     CMD+=(timeout --signal=TERM --kill-after=30s "${TABLE_TIMEOUT_SEC}s")
   fi
-  command -v ionice >/dev/null 2>&1 && CMD+=(ionice -c "$IONICE_CLASS")
+  if command -v ionice >/dev/null 2>&1; then CMD+=(ionice -c "$IONICE_CLASS"); fi
   CMD+=(nice -n "$NICE_LEVEL")
   CMD+=("${VACUUMDB_BASE[@]}")
 
@@ -550,12 +550,12 @@ while IFS=$'\x1f' read -r schemaname relname size_bytes dead_tup; do
   [[ -n "$schemaname" && -n "$relname" && -n "$size_bytes" && -n "$dead_tup" ]] || continue
 
   if schema_excluded "$schemaname"; then
-    (( VERBOSE == 1 )) && log "Skip excluded schema: $schemaname.$relname"
+    if (( VERBOSE == 1 )); then log "Skip excluded schema: $schemaname.$relname"; fi
     continue
   fi
 
   if table_excluded "$relname"; then
-    (( VERBOSE == 1 )) && log "Skip excluded table: $schemaname.$relname"
+    if (( VERBOSE == 1 )); then log "Skip excluded table: $schemaname.$relname"; fi
     continue
   fi
 
