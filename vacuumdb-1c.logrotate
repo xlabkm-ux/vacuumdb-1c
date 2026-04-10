@@ -1,0 +1,10 @@
+/var/log/vacuumdb-1c/*.log {
+    rotate 5
+    size 50M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    su postgres postgres
+}

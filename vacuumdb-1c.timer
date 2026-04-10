@@ -1,0 +1,12 @@
+[Unit]
+Description=Run targeted vacuumdb maintenance for 1C every 20 minutes
+
+[Timer]
+OnCalendar=*:0/20
+AccuracySec=1m
+Persistent=true
+RandomizedDelaySec=30
+Unit=vacuumdb-1c.service
+
+[Install]
+WantedBy=timers.target
