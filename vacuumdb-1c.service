@@ -12,7 +12,7 @@ Environment=LC_ALL=C
 ExecStart=/usr/local/sbin/vacuumdb_1c_runner.sh --config /etc/vacuumdb-1c/vacuumdb-1c.conf
 TimeoutStartSec=600
 NoNewPrivileges=yes
-PrivateTmp=yes
+PrivateTmp=no
 
 [Install]
 WantedBy=multi-user.target

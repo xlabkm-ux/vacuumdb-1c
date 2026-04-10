@@ -248,7 +248,9 @@ build_table_pattern() {
   "${PSQL[@]}" -tA \
     -v v_schema="$schema" \
     -v v_table="$table" \
-    -c "SELECT format('%I.%I', :'v_schema', :'v_table');"
+    <<EOF
+SELECT format('%I.%I', :'v_schema', :'v_table');
+EOF
 }
 
 get_effective_autovacuum_settings() {
@@ -259,7 +261,7 @@ get_effective_autovacuum_settings() {
     -v v_schema="$schema" \
     -v v_table="$table" \
     -tA -F '|' \
-    -c "
+    <<EOF
 WITH rel AS (
     SELECT c.reloptions
     FROM pg_class c
@@ -303,7 +305,7 @@ SELECT
     coalesce(table_insert_scale, current_setting('autovacuum_vacuum_insert_scale_factor')::numeric),
     coalesce(table_analyze_scale, current_setting('autovacuum_analyze_scale_factor')::numeric)
 FROM opts;
-"
+EOF
 }
 
 build_alter_options() {
@@ -413,10 +415,11 @@ should_analyze_table() {
     return
   fi
 
-  result="$("${PSQL[@]}" -tA \
-    -v v_schema="$schema" \
-    -v v_table="$table" \
-    -c "
+  result="$(
+    "${PSQL[@]}" -tA \
+      -v v_schema="$schema" \
+      -v v_table="$table" \
+      <<EOF
 SELECT CASE
   WHEN n_mod_since_analyze >= $ANALYZE_MOD_THRESHOLD THEN 1
   WHEN GREATEST(
@@ -429,7 +432,8 @@ END
 FROM pg_stat_user_tables
 WHERE schemaname = :'v_schema'
   AND relname = :'v_table';
-")"
+EOF
+  )"
 
   echo "$(trim_line "$result")"
 }
